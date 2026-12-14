@@ -1,25 +1,52 @@
 # Project File Layout
 
-## Root-level files
-- `main.tf` — provider + terraform block
-- `backend.tf` — S3+DynamoDB remote state config
-- `environment-vars.tf` — root variables consumed by *-usage.tf files
-- `*-usage.tf` — one file per module call (vpc, alb, asg, rds, github-oidc). Each wires that module into the overall stack.
-- `ansible-ssm-bucket.tf` — supporting S3 bucket for Ansible's SSM connection plugin (transient, 1-day lifecycle)
+## Root-level Terraform configuration
+
+- `main.tf` — Terraform and provider configuration.
+- `backend.tf` — S3 remote state and DynamoDB state locking.
+- `environment-vars.tf` — Root infrastructure input variables.
+- `*-usage.tf` — Module calls connecting VPC, ALB, ASG, RDS and GitHub OIDC.
+- `cloudwatch-dashboard.tf` — CloudWatch dashboard configuration.
+- `console-imports.tf` — S3 bucket resource configuration.
+- `outputs.tf` — Consolidated root outputs.
+
+## Root-level learning examples
+
+The following Terraform learning files are currently located in
+the root module and are loaded with the main configuration:
+
+- `conditional-demo.tf`
+- `data-sources-demo.tf`
+- `for-expression-demo.tf`
+- `functions-demo.tf`
+- `functions-outputs.tf`
+- `locals-demo.tf`
+- `outputs-demo.tf`
+- `precedence-demo.tf`
+- `sensitive-demo.tf`
+- `validation-demo.tf`
+- `variable-types-demo.tf`
+- `workspace-demo.tf`
+
+These are learning examples, not independent Terraform modules.
 
 ## modules/
-- `vpc/` — networking foundation
-- `alb/` — load balancer
-- `asg/` — compute (autoscaling)
-- `rds/` — database
-- `github-oidc/` — CI identity federation
-- `app-instance/`, `ec2/` — DEPRECATED (superseded by asg/ on Aug 17, kept for module-refactoring practice history, not called from root)
 
-## environments/
-Per-environment tfvars — dev.tfvars, prod.tfvars
+- `vpc/` — Networking foundation.
+- `alb/` — Application Load Balancer.
+- `asg/` — Auto Scaling compute.
+- `rds/` — Database infrastructure.
+- `github-oidc/` — GitHub Actions identity federation.
+- `app-instance/` — Deprecated historical module.
+- `ec2/` — Deprecated historical module.
 
-## tests/
-Native `.tftest.hcl` coverage (Aug 13)
+## Other directories
 
-## packer/, ansible/
-Separate tool workflows, not Terraform-managed directly
+- `environments/` — Development and production variable files.
+- `ansible/` — Ansible inventory and deployment playbooks.
+- `packer/` — Packer image configuration.
+- `templates/` — Provisioning templates.
+- `tests/` — Native Terraform `.tftest.hcl` tests.
+- `docs/` — Architecture diagrams and project documentation.
+- `lab-shared/` — Disabled historical Terraform snippets.
+- `.github/workflows/` — Terraform CI/CD workflow.

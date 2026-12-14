@@ -100,7 +100,9 @@ GitHub Actions
    └── OIDC
         │
         ├── Terraform plan on PR
-        └── Terraform apply on merge
+        │    └── Runs only when Terraform-related files change
+        └── Manual Terraform apply on main
+             └── workflow_dispatch + confirm_apply = true
 
 Ansible
    │
@@ -253,18 +255,24 @@ Terraform plan
 Plan result posted back to PR
 ```
 
-**On merge:**
+**Manual apply (main only, with explicit confirmation):**
 
 ```text
-main
- │
- ▼
-Terraform CI/CD
- │
- ▼
+GitHub Actions → Run workflow on main
+         │
+         ▼
+confirm_apply = true
+         │
+         ▼
 AWS authentication through OIDC
- │
- ▼
+         │
+         ▼
+Terraform init + workspace selection
+         │
+         ▼
+Terraform plan
+         │
+         ▼
 Terraform apply
 ```
 
@@ -352,7 +360,7 @@ This demonstrates the difference between **creating new infrastructure** and **r
 
 ### Output refactor
 
-Terraform outputs were reorganized into a centralized `outputs.tf`, grouped by concern (networking, compute, load balancer, database, supporting infrastructure). Examples: `vpc_id`, `asg_name`, `app_security_group_id`, `alb_url`, `rds_endpoint`, `rds_secret_arn`, `ansible_ssm_bucket_name`.
+Terraform outputs were reorganized into a centralized `outputs.tf`, grouped by concern (networking, compute, load balancer, database, supporting infrastructure). Examples: `vpc_id`, `asg_name`, `app_security_group_id`, `alb_url`, `rds_endpoint`, `rds_secret_arn`, `plan_role_arn`, and `apply_role_arn`.
 
 This is a code-organization refactor and does not intentionally change infrastructure. Target validation state: `terraform plan` → *No changes. Your infrastructure matches the configuration.*
 
@@ -363,18 +371,34 @@ This is a code-organization refactor and does not intentionally change infrastru
 ```text
 terraform-lab/
 │
+├── .github/
+│   └── workflows/
+│       └── terraform-ci.yml
+│
 ├── main.tf
 ├── backend.tf
 ├── environment-vars.tf
-│
 ├── vpc-usage.tf
 ├── alb-usage.tf
 ├── asg-usage.tf
 ├── rds-usage.tf
 ├── github-oidc-usage.tf
-├── ansible-ssm-bucket.tf
+├── cloudwatch-dashboard.tf
 ├── console-imports.tf
 ├── outputs.tf
+│
+├── conditional-demo.tf
+├── data-sources-demo.tf
+├── for-expression-demo.tf
+├── functions-demo.tf
+├── functions-outputs.tf
+├── locals-demo.tf
+├── outputs-demo.tf
+├── precedence-demo.tf
+├── sensitive-demo.tf
+├── validation-demo.tf
+├── variable-types-demo.tf
+├── workspace-demo.tf
 │
 ├── environments/
 │   ├── dev.tfvars
@@ -386,27 +410,26 @@ terraform-lab/
 │   ├── asg/
 │   ├── rds/
 │   ├── github-oidc/
-│   ├── app-instance/   # historical / deprecated
-│   └── ec2/            # historical / deprecated
+│   ├── app-instance/     # Deprecated / historical
+│   └── ec2/              # Deprecated / historical
 │
 ├── ansible/
-│   ├── inventory.aws_ec2.yml
-│   └── deploy-app.yml
-│
 ├── packer/
-│   └── app-image.pkr.hcl
-│
+├── templates/
 ├── tests/
-│   └── *.tftest.hcl
-│
 ├── docs/
-│   └── architecture-v6.png
 │
-├── PROJECT_STRUCTURE.md
+├── lab-shared/
+│   ├── ansible-ssm-bucket.tf.disabled
+│   ├── ec2-secrets-iam.tf.disabled
+│   ├── security-groups-demo.tf.disabled
+│   └── state-demo.tf.disabled
+│
 ├── deploy.sh
+├── PROJECT_STRUCTURE.md
 └── README.md
 ```
-
+The root directory currently contains both the primary infrastructure configuration and Terraform learning examples. The deprecated modules are retained for historical reference. Files with the `.tf.disabled` extension are archived snippets and are not loaded as Terraform configuration.
 For a detailed explanation of this layout, see [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md).
 
 ---
