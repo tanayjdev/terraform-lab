@@ -545,12 +545,12 @@ The most important shift wasn't a particular Terraform resource. It was moving f
 
 ## Author
 
-**Tanay Jain**
-BCA Student • Aspiring Cloud & DevOps Engineer
+**Tanay Jain**  
+BCA Student • Cloud & DevOps Engineering
 
-Focused on: Terraform, AWS, Docker, Packer, Ansible, CI/CD, Kubernetes, Cloud/DevOps.
+Focused on: AWS, Terraform, Packer, Ansible, Docker, CI/CD, Kubernetes, and observability.
 
-Next focus: Kubernetes foundations.
+Current focus: Kubernetes observability, Helm workflows, AWS EKS, and GitOps.
 
 <p align="center">
   Built progressively throughout August 2026 with Terraform, AWS, Packer, Ansible, GitHub Actions, and a lot of debugging.
